@@ -106,6 +106,8 @@ details summary{cursor:pointer;color:var(--mut);min-height:36px;display:flex;ali
 .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cgrid .chip{border-radius:12px;padding:4px 6px;font-size:14px;line-height:1.2;min-height:46px}
 #txf .acts,#ff .acts{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom))}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.panel.wide{max-width:760px}.ir{padding:10px 0;border-bottom:1px solid var(--line)}.ir.off{opacity:.55}.irh{display:flex;justify-content:space-between;gap:8px;align-items:center}.ir .sub{margin:2px 0 8px;overflow-wrap:anywhere}.ir select{min-height:40px;font-size:16px}
+#sk .acts{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:30;max-width:calc(100vw - 24px);font-weight:600}
 .toast button{background:none;color:inherit;border-color:currentColor}
 /* nav */
@@ -175,7 +177,7 @@ nav .nb{display:none}
 </section>
 
 <section class="view" id="v-so" hidden>
- <div class="vh"><h1>Sổ thu chi</h1><div class="mon"><button class="ib" id="bPrev" aria-label="Tháng trước">‹</button><span id="bMon"></span><button class="ib" id="bNext" aria-label="Tháng sau">›</button></div></div>
+ <div class="vh"><h1>Sổ thu chi</h1><label class="btn" for="skF" style="margin-left:auto">Nhập sao kê</label><div class="mon"><button class="ib" id="bPrev" aria-label="Tháng trước">‹</button><span id="bMon"></span><button class="ib" id="bNext" aria-label="Tháng sau">›</button></div></div>
  <div class="tools">
   <input id="q" type="search" placeholder="Tìm ghi chú, danh mục, nhãn" aria-label="Tìm kiếm">
   <select id="fT" aria-label="Loại"><option value="">Mọi loại</option><option value="out">Khoản chi</option><option value="in">Khoản thu</option><option value="tr">Chuyển tiền</option></select>
@@ -226,6 +228,7 @@ nav .nb{display:none}
    <div class="acts"><button class="pri" type="button" id="bSave">Lưu ngân sách</button></div>
   </div>
   <div>
+   <div class="card"><h2>Nhập sao kê ngân hàng</h2><p class="sub">Chọn file PDF sổ phụ tải từ ngân hàng điện tử Techcombank. File được đọc ngay trên máy, không gửi đi đâu. Dòng nào đã nhập trước đó sẽ tự bỏ qua.</p><div class="acts"><label class="btn" for="skF">Chọn file sao kê</label></div><input type="file" id="skF" accept="application/pdf,.pdf" hidden></div>
    <div class="card"><h2>Giao diện</h2><div class="seg" id="th"><button type="button" data-th="auto">Theo máy</button><button type="button" data-th="light">Sáng</button><button type="button" data-th="dark">Tối</button></div></div>
    <div class="card"><h2>Sao lưu và chuyển dữ liệu</h2>
     <p class="sub">Dữ liệu chỉ nằm trên máy này. Nên tải file sao lưu mỗi tuần, lưu vào Tệp hoặc iCloud Drive. Để chuyển từ bản cũ: mở bản cũ, bấm Sao chép dữ liệu, rồi dán vào ô dưới đây. Sao chép toàn bộ dữ liệu thành một đoạn văn bản, rồi dán vào ô bên dưới ở nơi khác. Dữ liệu trùng được ghi đè, không bị nhân đôi.</p>
@@ -252,9 +255,11 @@ nav .nb{display:none}
  <datalist id="tags"></datalist>
  <div class="acts"><button class="pri" type="submit" id="txS">Lưu giao dịch</button><button type="button" id="txDel" hidden>Xóa</button></div>
 </form></div>
+<div class="sheet" id="sk" hidden><div class="panel wide" id="skP"></div></div>
 <div class="sheet" id="fs" hidden><form class="panel" id="ff" autocomplete="off"></form></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button type="button" id="undo">Hoàn tác</button></div>
 
+<script src="sao-ke.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -611,12 +616,76 @@ function addSample(){const t=today(),ym=t.slice(0,7),d=+t.slice(8),mk=(day,type,
   ensureW();L.forEach(x=>upsert("tx",x));flash("Đã thêm dữ liệu mẫu. Xóa ở mục Cài đặt khi không cần.")}
 $("smpDel").onclick=()=>{const L=S.tx.filter(t=>t.s);S.tx=S.tx.filter(t=>!t.s);L.forEach(t=>rm("tx",t.id));render();flash("Đã xóa "+L.length+" giao dịch mẫu",()=>L.forEach(t=>upsert("tx",t)))};
 
+/* ---------- nhập sao kê ---------- */
+let SK=null,pdfLib=null;
+const loadPdf=()=>pdfLib?Promise.resolve(pdfLib):new Promise((ok,no)=>{const s=document.createElement("script");s.src="pdf.min.js";s.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc="pdf.worker.min.js";ok(pdfLib)};s.onerror=()=>no(new Error("Không tải được bộ đọc PDF, kiểm tra mạng rồi thử lại"));document.head.appendChild(s)});
+const tcase=s=>s.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
+$("skF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!mode)return flash("Đang tải dữ liệu, thử lại sau giây lát");
+  flash("Đang đọc sao kê…");try{const lib=await loadPdf(),r=await SaoKe.parse(lib,await f.arrayBuffer());if(!r.rows.length)throw new Error("Không tìm thấy giao dịch nào trong file");openSK(r)}catch(err){flash(err&&err.message?err.message:"Không đọc được file này")}});
+function openSK(r){const learned=pref.skRules||{},A=SaoKe.ascii,keys=new Set();
+  S.tx.forEach(t=>t.ref&&keys.add(t.ref));S.loans.forEach(l=>{l.ref&&keys.add(l.ref);(l.pays||[]).forEach(p=>p.ref&&keys.add(p.ref))});
+  const ws=W(),tw_=ws.find(w=>A(w.name).includes(A(r.bank)))||null;
+  const other=k=>(ws.find(w=>w.kind===k&&(!tw_||w.id!==tw_.id))||ws.find(w=>!tw_||w.id!==tw_.id)||ws[0]).id;
+  SK={r,wid:tw_?tw_.id:"__new",fix:true,f:"all",rows:r.rows.map((x,i)=>{const g=SaoKe.guess(x,r.owner,learned),dup=keys.has(x.key);
+    const lo=S.loans.find(l=>A(l.name)===A(x.partner)&&paid(l)<l.amt&&(x.dir==="out"?sign(l)>0:sign(l)<0));
+    let k=dup?"skip":g.k,c=g.c||(x.dir==="in"?"khac-thu":"khac"),L="new";if(!dup&&lo&&(g.k==="loan"||!learned[g.key])){k="loan";L=lo.id}
+    return{...x,i,k,c,L,gkey:g.key,dup,w2:other(/m service|momo|zalo/i.test(x.partner)?"ewallet":"cash")}})};
+  $("toast").style.display="none";drawSK();$("sk").hidden=false;document.body.style.overflow="hidden"}
+const SKC=SK_=>SK_.k==="skip"||SK_.c==="khac"||SK_.c==="khac-thu"||SK_.k==="loan"||SK_.k==="tr";
+function skRow(x){const ws=W(),o=(v,l,s)=>`<option value="${esc(v)}"${s?" selected":""}>${esc(l)}</option>`;
+  const kinds=x.dir==="out"?[["out","Khoản chi"],["tr","Chuyển sang ví khác"],["loan","Cho vay, trả nợ"],["skip","Bỏ qua"]]:[["in","Khoản thu"],["tr","Chuyển từ ví khác"],["loan","Đi vay, thu nợ"],["skip","Bỏ qua"]];
+  let sec="";
+  if(x.k==="out"||x.k==="in")sec=`<select data-f="c" aria-label="Danh mục">${CL.filter(c=>c[4]===x.k).map(c=>o(c[0],c[1],c[0]===x.c)).join("")}</select>`;
+  else if(x.k==="tr")sec=`<select data-f="w2" aria-label="Ví còn lại">${ws.filter(w=>w.id!==SK.wid).map(w=>o(w.id,(x.dir==="out"?"Sang ":"Từ ")+w.name,w.id===x.w2)).join("")}</select>`;
+  else if(x.k==="loan")sec=`<select data-f="L" aria-label="Khoản công nợ">${o("new",x.dir==="in"?"Khoản đi vay mới":"Khoản cho vay mới",x.L==="new")}${S.loans.filter(l=>paid(l)<l.amt&&(x.dir==="out"?sign(l)>0:sign(l)<0)).map(l=>o(l.id,(x.dir==="out"?"Trả nợ ":"Thu hồi ")+l.name,l.id===x.L)).join("")}</select>`;
+  return `<div class="ir${x.k==="skip"?" off":""}" data-i="${x.i}"><div class="irh"><span><b class="amt ${x.dir}">${x.dir==="in"?"+":"−"}${fm(x.amt)} ₫</b> · ${dm(x.date)}</span>${x.dup?'<span class="st">Đã có trong app</span>':""}</div>
+  <p class="sub">${esc(x.partner)}${x.partner&&x.detail?" · ":""}${esc(x.detail)}</p><div class="row2"><select data-f="k" aria-label="Loại">${kinds.map(k=>o(k[0],k[1],k[0]===x.k)).join("")}</select>${sec}</div></div>`}
+function skSum(){const R=SK.rows.filter(x=>x.k!=="skip"),s=t=>R.filter(x=>x.k===t).reduce((a,x)=>a+x.amt,0);
+  return `Sẽ nhập ${R.length} dòng: chi ${short(s("out"))}, thu ${short(s("in"))}${R.some(x=>x.k==="tr")?", chuyển ví "+R.filter(x=>x.k==="tr").length:""}${R.some(x=>x.k==="loan")?", công nợ "+R.filter(x=>x.k==="loan").length:""}.`}
+function drawSK(){const r=SK.r,ws=W(),dup=SK.rows.filter(x=>x.dup).length,acc=r.acct?" · TK …"+esc(r.acct.slice(-4)):"";
+  const list=SK.rows.filter(x=>SK.f==="all"||(SK.f==="chk"?!x.dup&&SKC(x):x.dup));
+  $("skP").innerHTML=`<div class="ph"><h2>Nhập sao kê ${esc(r.bank)}</h2><button type="button" class="ib x" data-skx aria-label="Đóng">×</button></div>
+  <p class="sub">${esc(r.from)} – ${esc(r.to)}${acc} · ${r.rows.length} giao dịch${dup?", "+dup+" dòng đã có trong app nên được bỏ qua":""}. Kiểm tra lại các dòng, đổi loại hoặc danh mục nếu cần, rồi bấm Nhập.</p>
+  <label class="fl" for="skW">Ghi vào ví</label><select id="skW">${ws.map(w=>`<option value="${esc(w.id)}"${w.id===SK.wid?" selected":""}>${esc(w.name)}</option>`).join("")}<option value="__new"${SK.wid==="__new"?" selected":""}>+ Tạo ví mới “${esc(r.bank)}”</option></select>
+  ${r.end!=null?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="skFix"${SK.fix?" checked":""}> Đặt số dư ví bằng số dư cuối kỳ của sao kê (${money(r.end)})</label>`:""}
+  <div class="seg" id="skT" style="margin-top:12px"><button type="button" data-skf="all" aria-pressed="${SK.f==="all"}">Tất cả</button><button type="button" data-skf="chk" aria-pressed="${SK.f==="chk"}">Cần xem lại</button>${dup?`<button type="button" data-skf="dup" aria-pressed="${SK.f==="dup"}">Đã có</button>`:""}</div>
+  <div id="skL">${list.length?list.map(skRow).join(""):'<p class="empty">Không có dòng nào.</p>'}</div>
+  <div class="acts"><p class="sub" id="skS" style="width:100%;margin:0">${skSum()}</p><button type="button" class="pri" id="skGo">Nhập vào app</button></div>`}
+$("sk").addEventListener("click",e=>{if(e.target===$("sk")||e.target.closest("[data-skx]")){closeSK();return}
+  const f=e.target.closest("[data-skf]");if(f){SK.f=f.dataset.skf;drawSK();return}if(e.target.id==="skGo")doSK()});
+const closeSK=()=>{$("sk").hidden=true;document.body.style.overflow="";SK=null};
+$("sk").addEventListener("change",e=>{if(!SK)return;const t=e.target;if(t.id==="skW"){SK.wid=t.value;drawSK();return}if(t.id==="skFix"){SK.fix=t.checked;return}
+  const el=t.closest(".ir");if(!el)return;const x=SK.rows[+el.dataset.i],f=t.dataset.f;x[f]=t.value;x.man=true;
+  if(f==="k"&&(x.k==="out"||x.k==="in")&&cat(x.c).t!==x.k)x.c=x.k==="in"?"khac-thu":"khac";
+  let n=0;if(f==="c"||f==="k")SK.rows.forEach(y=>{if(y!==x&&!y.dup&&!y.man&&y.gkey===x.gkey&&y.dir===x.dir){y.k=x.k;y.c=x.c;n++}});
+  if(n){drawSK();flash("Đã áp dụng cho "+n+" dòng khác cùng đối tác")}else{el.outerHTML=skRow(x);$("skS").textContent=skSum()}});
+function doSK(){const r=SK.r,R=SK.rows.filter(x=>x.k!=="skip");if(!R.length)return flash("Chưa chọn dòng nào để nhập");
+  ensureW();let wid=SK.wid,newW=null;const oldW=wid!=="__new"?{...S.wal.find(w=>w.id===wid)}:null;
+  if(wid==="__new"){newW={id:nid("w"),name:r.bank,kind:"bank",init:0,o:S.wal.length,ts:Date.now()};S.wal=S.wal.concat(newW);wid=newW.id}
+  const own=r.owner?new RegExp(r.owner.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"ig"):null;
+  const note=x=>{let d=x.detail;if(own)d=d.replace(own,"");d=d.replace(/chuyen (tien|khoan)( nhanh)?( qua zalo)?/ig,"").replace(/\s+/g," ").replace(/^[\s,.\-]+|[\s,.\-]+$/g,"");return [tcase(x.partner),d].filter(Boolean).join(" · ").slice(0,80)||"Giao dịch ngân hàng"};
+  const T=[],NL=[],oldL=[],rules={...(pref.skRules||{})};let ts=Date.now();
+  for(const x of R){ts++;if(x.man)rules[x.gkey]={k:x.k,c:x.c};
+    if(x.k==="out"||x.k==="in")T.push({id:nid("t"),type:x.k,amt:x.amt,cat:x.c,w:wid,date:x.date,note:note(x),tag:"",ref:x.key,ts});
+    else if(x.k==="tr")T.push({id:nid("t"),type:"tr",amt:x.amt,cat:"",w:x.dir==="out"?wid:x.w2,w2:x.dir==="out"?x.w2:wid,date:x.date,note:note(x),tag:"",ref:x.key,ts});
+    else if(x.L==="new")NL.push({id:nid("l"),dir:x.dir==="in"?"vay":"chovay",name:tcase(x.partner)||"Không rõ",amt:x.amt,date:x.date,due:"",rate:0,note:x.detail.slice(0,80),w:wid,pays:[],ref:x.key,ts});
+    else{const l=S.loans.find(z=>z.id===x.L);if(l){if(!oldL.some(z=>z.id===l.id))oldL.push(l);const cur=S.loans.find(z=>z.id===l.id);const nl={...cur,pays:[...(cur.pays||[]),{id:nid("p"),amt:x.amt,date:x.date,w:wid,ref:x.key}]};S.loans=S.loans.filter(z=>z.id!==l.id).concat(nl)}}}
+  pref.skRules=rules;savePref();
+  S.tx=S.tx.concat(T);S.loans=S.loans.concat(NL);
+  const w=S.wal.find(z=>z.id===wid);if(SK.fix&&r.end!=null){const b=balances()[wid]||0;w.init=(Number(w.init)||0)+(r.end-b)}
+  if(mode==="db"){T.forEach(t=>put("tx",t));NL.forEach(l=>put("loans",l));oldL.forEach(l=>put("loans",S.loans.find(z=>z.id===l.id)));put("wal",w)}else lsSave();
+  closeSK();render();
+  flash("Đã nhập "+T.length+" giao dịch"+(NL.length?", "+NL.length+" khoản công nợ":""),()=>{const ids=new Set(T.map(t=>t.id)),lids=new Set(NL.map(l=>l.id));
+    S.tx=S.tx.filter(t=>!ids.has(t.id));S.loans=S.loans.filter(l=>!lids.has(l.id)&&!oldL.some(o=>o.id===l.id)).concat(oldL);
+    if(newW)S.wal=S.wal.filter(z=>z.id!==newW.id);else if(oldW)S.wal=S.wal.filter(z=>z.id!==oldW.id).concat(oldW);
+    if(mode==="db"){T.forEach(t=>rm("tx",t.id));NL.forEach(l=>rm("loans",l.id));oldL.forEach(l=>put("loans",l));newW?rm("wal",newW.id):put("wal",oldW)}else lsSave();render()})}
+
 /* ---------- chung ---------- */
 let tt,undoFn=null;
 function flash(m,u){$("tMsg").textContent=m;undoFn=u||null;$("undo").style.display=u?"":"none";$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>{$("toast").style.display="none";undoFn=null},u?6000:2600)}
 $("undo").onclick=()=>{const f=undoFn;undoFn=null;$("toast").style.display="none";f&&f()};
 $("navAdd").onclick=()=>openTx({type:"out"});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeTx();closeF()}else if(e.key==="n"&&!e.target.matches("input,select,textarea")&&$("sh").hidden&&$("fs").hidden){e.preventDefault();openTx({type:"out"})}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeTx();closeF();if(SK)closeSK()}else if(e.key==="n"&&!e.target.matches("input,select,textarea")&&$("sh").hidden&&$("fs").hidden){e.preventDefault();openTx({type:"out"})}});
 route();connect();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
