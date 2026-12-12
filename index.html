@@ -107,7 +107,7 @@ details summary{cursor:pointer;color:var(--mut);min-height:36px;display:flex;ali
 #txf .acts,#ff .acts{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom))}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .panel.wide{max-width:760px}.ir{padding:10px 0;border-bottom:1px solid var(--line)}.ir.off{opacity:.55}.irh{display:flex;justify-content:space-between;gap:8px;align-items:center}.ir .sub{margin:2px 0 8px;overflow-wrap:anywhere}.ir select{min-height:40px;font-size:16px}
-#sk .acts{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#sk .acts{border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}button{touch-action:manipulation}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:30;max-width:calc(100vw - 24px);font-weight:600}
 .toast button{background:none;color:inherit;border-color:currentColor}
 /* nav */
@@ -303,7 +303,7 @@ let pref={};try{pref=JSON.parse(localStorage.getItem(PREF)||"{}")}catch(e){}
 const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}};
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||"{}");S.tx=d.tx||[];S.loans=d.loans||[];S.wal=d.wal||[];S.recur=d.recur||[];S.goals=d.goals||[];
   const b=d.budgets||{};S.bud=b.m?{m:b.m,c:b.c||{},def:b.def||0}:{m:b,c:{},def:0}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({tx:S.tx,loans:S.loans,wal:S.wal,recur:S.recur,goals:S.goals,budgets:S.bud}))}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({tx:S.tx,loans:S.loans,wal:S.wal,recur:S.recur,goals:S.goals,budgets:S.bud}));return true}catch(e){return false}}
 async function put(k,o){if(mode==="db"){try{await C[k].doc(o.id).set(o)}catch(e){flash("Không lưu được, kiểm tra kết nối mạng")}}else lsSave()}
 async function rm(k,id){if(mode==="db"){try{await C[k].doc(id).delete()}catch(e){flash("Không xóa được")}}else lsSave()}
 async function putBud(){if(mode==="db"){try{await metaC.doc("budget").set({m:S.bud.m,c:S.bud.c,def:S.bud.def})}catch(e){flash("Không lưu được ngân sách")}}else lsSave()}
@@ -644,15 +644,15 @@ function skSum(){const R=SK.rows.filter(x=>x.k!=="skip"),s=t=>R.filter(x=>x.k===
   return `Sẽ nhập ${R.length} dòng: chi ${short(s("out"))}, thu ${short(s("in"))}${R.some(x=>x.k==="tr")?", chuyển ví "+R.filter(x=>x.k==="tr").length:""}${R.some(x=>x.k==="loan")?", công nợ "+R.filter(x=>x.k==="loan").length:""}.`}
 function drawSK(){const r=SK.r,ws=W(),dup=SK.rows.filter(x=>x.dup).length,acc=r.acct?" · TK …"+esc(r.acct.slice(-4)):"";
   const list=SK.rows.filter(x=>SK.f==="all"||(SK.f==="chk"?!x.dup&&SKC(x):x.dup));
-  $("skP").innerHTML=`<div class="ph"><h2>Nhập sao kê ${esc(r.bank)}</h2><button type="button" class="ib x" data-skx aria-label="Đóng">×</button></div>
+  $("skP").innerHTML=`<div class="ph"><h2>Nhập sao kê ${esc(r.bank)}</h2><button type="button" class="ib x" data-skx aria-label="Đóng">×</button></div><button type="button" class="pri skGo" style="width:100%;margin-top:10px">Nhập vào app</button>
   <p class="sub">${esc(r.from)} – ${esc(r.to)}${acc} · ${r.rows.length} giao dịch${dup?", "+dup+" dòng đã có trong app nên được bỏ qua":""}. Kiểm tra lại các dòng, đổi loại hoặc danh mục nếu cần, rồi bấm Nhập.</p>
   <label class="fl" for="skW">Ghi vào ví</label><select id="skW">${ws.map(w=>`<option value="${esc(w.id)}"${w.id===SK.wid?" selected":""}>${esc(w.name)}</option>`).join("")}<option value="__new"${SK.wid==="__new"?" selected":""}>+ Tạo ví mới “${esc(r.bank)}”</option></select>
   ${r.end!=null?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="skFix"${SK.fix?" checked":""}> Đặt số dư ví bằng số dư cuối kỳ của sao kê (${money(r.end)})</label>`:""}
   <div class="seg" id="skT" style="margin-top:12px"><button type="button" data-skf="all" aria-pressed="${SK.f==="all"}">Tất cả</button><button type="button" data-skf="chk" aria-pressed="${SK.f==="chk"}">Cần xem lại</button>${dup?`<button type="button" data-skf="dup" aria-pressed="${SK.f==="dup"}">Đã có</button>`:""}</div>
   <div id="skL">${list.length?list.map(skRow).join(""):'<p class="empty">Không có dòng nào.</p>'}</div>
-  <div class="acts"><p class="sub" id="skS" style="width:100%;margin:0">${skSum()}</p><button type="button" class="pri" id="skGo">Nhập vào app</button></div>`}
+  <div class="acts"><p class="sub" id="skS" style="width:100%;margin:0">${skSum()}</p><button type="button" class="pri skGo">Nhập vào app</button></div>`}
 $("sk").addEventListener("click",e=>{if(e.target===$("sk")||e.target.closest("[data-skx]")){closeSK();return}
-  const f=e.target.closest("[data-skf]");if(f){SK.f=f.dataset.skf;drawSK();return}if(e.target.id==="skGo")doSK()});
+  const f=e.target.closest("[data-skf]");if(f){SK.f=f.dataset.skf;drawSK();return}const go=e.target.closest(".skGo");if(go&&!go.disabled){document.querySelectorAll(".skGo").forEach(b=>{b.disabled=true;b.textContent="Đang nhập…"});setTimeout(()=>{try{doSK()}catch(err){flash("Lỗi khi nhập: "+(err&&err.message||err));document.querySelectorAll(".skGo").forEach(b=>{b.disabled=false;b.textContent="Nhập vào app"})}},30)}});
 const closeSK=()=>{$("sk").hidden=true;document.body.style.overflow="";SK=null};
 $("sk").addEventListener("change",e=>{if(!SK)return;const t=e.target;if(t.id==="skW"){SK.wid=t.value;drawSK();return}if(t.id==="skFix"){SK.fix=t.checked;return}
   const el=t.closest(".ir");if(!el)return;const x=SK.rows[+el.dataset.i],f=t.dataset.f;x[f]=t.value;x.man=true;
@@ -673,7 +673,7 @@ function doSK(){const r=SK.r,R=SK.rows.filter(x=>x.k!=="skip");if(!R.length)retu
   pref.skRules=rules;savePref();
   S.tx=S.tx.concat(T);S.loans=S.loans.concat(NL);
   const w=S.wal.find(z=>z.id===wid);if(SK.fix&&r.end!=null){const b=balances()[wid]||0;w.init=(Number(w.init)||0)+(r.end-b)}
-  if(mode==="db"){T.forEach(t=>put("tx",t));NL.forEach(l=>put("loans",l));oldL.forEach(l=>put("loans",S.loans.find(z=>z.id===l.id)));put("wal",w)}else lsSave();
+  if(mode==="db"){T.forEach(t=>put("tx",t));NL.forEach(l=>put("loans",l));oldL.forEach(l=>put("loans",S.loans.find(z=>z.id===l.id)));put("wal",w)}else if(!lsSave()){closeSK();render();return flash("Đã nhập nhưng không lưu được vào bộ nhớ máy. Hãy tắt chế độ Duyệt web riêng tư rồi nhập lại.")}
   closeSK();render();
   flash("Đã nhập "+T.length+" giao dịch"+(NL.length?", "+NL.length+" khoản công nợ":""),()=>{const ids=new Set(T.map(t=>t.id)),lids=new Set(NL.map(l=>l.id));
     S.tx=S.tx.filter(t=>!ids.has(t.id));S.loans=S.loans.filter(l=>!lids.has(l.id)&&!oldL.some(o=>o.id===l.id)).concat(oldL);
