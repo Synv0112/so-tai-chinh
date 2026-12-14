@@ -131,6 +131,7 @@ nav .nb{display:none}
 }
 @media(max-width:380px){.quick>*{font-size:12px}.cgrid .chip{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
+.gsd{margin-top:10px}.gsd summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.gsd ol{padding-left:20px;margin:6px 0;line-height:1.5}.gsd li{margin-bottom:6px}.gsd a{color:var(--tl)}#gsTxt{width:100%;margin-top:8px;font:12px ui-monospace,monospace}
 </style>
 </head>
 <body>
@@ -204,8 +205,9 @@ nav .nb{display:none}
   <div class="card"><h2>Ngân sách theo danh mục</h2><div id="rBud"></div></div>
  </div>
  <div class="card"><h2>Xuất dữ liệu</h2>
-  <p class="sub">File CSV mở được bằng Excel và Google Sheets. Nút sao chép cho phép dán thẳng vào một trang Google Sheets.</p>
-  <div class="acts"><button type="button" id="xCsv">Tải CSV kỳ này</button><button type="button" id="xAll">Tải CSV toàn bộ</button><button type="button" id="xCopy">Sao chép cho Google Sheets</button></div>
+  <p class="sub">File Excel gồm các trang Giao dịch, Theo tháng, Theo danh mục, Ví và Công nợ, mở được bằng Excel, Numbers và Google Sheets. Trên iPhone, chọn Lưu vào Tệp hoặc mở bằng ứng dụng Google Sheets.</p>
+  <div class="acts"><button class="pri" type="button" id="xXl">Tải Excel kỳ này</button><button type="button" id="xXlAll">Tải Excel toàn bộ</button></div>
+  <div class="acts"><button type="button" id="xGs">Gửi lên Google Sheets</button><button type="button" id="xCsv">Tải CSV kỳ này</button><button type="button" id="xAll">Tải CSV toàn bộ</button><button type="button" id="xCopy">Sao chép để dán</button></div>
  </div>
 </section>
 
@@ -229,6 +231,20 @@ nav .nb{display:none}
   </div>
   <div>
    <div class="card"><h2>Nhập sao kê ngân hàng</h2><p class="sub">Chọn file PDF sổ phụ tải từ ngân hàng điện tử Techcombank. File được đọc ngay trên máy, không gửi đi đâu. Dòng nào đã nhập trước đó sẽ tự bỏ qua.</p><div class="acts"><label class="btn" for="skF">Chọn file sao kê</label></div><input type="file" id="skF" accept="application/pdf,.pdf" hidden></div>
+   <div class="card" id="sGs"><h2>Google Sheets</h2>
+    <p class="sub">Gửi toàn bộ dữ liệu vào một bảng tính Google của riêng bạn. Không cần đăng nhập app; dữ liệu đi thẳng từ máy này tới bảng tính của bạn. Chỉ cần cài một lần, nên làm trên máy tính.</p>
+    <details class="gsd"><summary>Cách cài (khoảng 3 phút)</summary><ol>
+     <li>Mở <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> để tạo bảng tính mới, đặt tên tùy ý.</li>
+     <li>Vào <b>Tiện ích mở rộng › Apps Script</b> (Extensions › Apps Script). Xóa hết mã có sẵn, bấm nút bên dưới để sao chép mã rồi dán vào, bấm biểu tượng Lưu.</li>
+     <li>Bấm <b>Triển khai › Bản triển khai mới</b> (Deploy › New deployment), bấm biểu tượng bánh răng và chọn <b>Ứng dụng web</b> (Web app). Mục Thực thi dưới dạng chọn <b>Tôi</b> (Me), mục Người có quyền truy cập chọn <b>Bất kỳ ai</b> (Anyone). Bấm Triển khai và cho phép quyền truy cập. Nếu Google báo ứng dụng chưa được xác minh, chọn Nâng cao rồi Đi tới dự án: đây là mã của chính bạn.</li>
+     <li>Sao chép <b>URL ứng dụng web</b> (đuôi /exec), dán vào ô dưới đây rồi bấm Lưu và gửi.</li>
+    </ol><div class="acts"><button type="button" id="gsCode">Sao chép mã Apps Script</button></div><textarea id="gsTxt" rows="4" hidden readonly></textarea></details>
+    <label class="fl" for="gsUrl">Đường link Apps Script</label><input id="gsUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="gsAuto"> Tự gửi khi có thay đổi</label>
+    <p class="note" id="gsSt"></p>
+    <div class="acts"><button class="pri" type="button" id="gsSave">Lưu và gửi</button><button type="button" id="gsSend">Gửi ngay</button><button type="button" id="gsOpen" hidden>Mở bảng tính</button></div>
+    <p class="note">Giữ kín đường link này: ai có nó đều ghi được vào bảng tính. Để ngắt kết nối, xóa trống ô và bấm Lưu.</p>
+   </div>
    <div class="card"><h2>Giao diện</h2><div class="seg" id="th"><button type="button" data-th="auto">Theo máy</button><button type="button" data-th="light">Sáng</button><button type="button" data-th="dark">Tối</button></div></div>
    <div class="card"><h2>Sao lưu và chuyển dữ liệu</h2>
     <p class="sub">Dữ liệu chỉ nằm trên máy này. Nên tải file sao lưu mỗi tuần, lưu vào Tệp hoặc iCloud Drive. Để chuyển từ bản cũ: mở bản cũ, bấm Sao chép dữ liệu, rồi dán vào ô dưới đây. Sao chép toàn bộ dữ liệu thành một đoạn văn bản, rồi dán vào ô bên dưới ở nơi khác. Dữ liệu trùng được ghi đè, không bị nhân đôi.</p>
@@ -303,7 +319,8 @@ let pref={};try{pref=JSON.parse(localStorage.getItem(PREF)||"{}")}catch(e){}
 const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}};
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||"{}");S.tx=d.tx||[];S.loans=d.loans||[];S.wal=d.wal||[];S.recur=d.recur||[];S.goals=d.goals||[];
   const b=d.budgets||{};S.bud=b.m?{m:b.m,c:b.c||{},def:b.def||0}:{m:b,c:{},def:0}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({tx:S.tx,loans:S.loans,wal:S.wal,recur:S.recur,goals:S.goals,budgets:S.bud}));return true}catch(e){return false}}
+let gsAutoKick=()=>{};
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({tx:S.tx,loans:S.loans,wal:S.wal,recur:S.recur,goals:S.goals,budgets:S.bud}));gsAutoKick();return true}catch(e){return false}}
 async function put(k,o){if(mode==="db"){try{await C[k].doc(o.id).set(o)}catch(e){flash("Không lưu được, kiểm tra kết nối mạng")}}else lsSave()}
 async function rm(k,id){if(mode==="db"){try{await C[k].doc(id).delete()}catch(e){flash("Không xóa được")}}else lsSave()}
 async function putBud(){if(mode==="db"){try{await metaC.doc("budget").set({m:S.bud.m,c:S.bud.c,def:S.bud.def})}catch(e){flash("Không lưu được ngân sách")}}else lsSave()}
@@ -521,13 +538,118 @@ const ROWH=["Ngày","Loại","Số tiền","Danh mục","Nhóm","Ví","Ví nhậ
 const rowsOf=L=>[...L].sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0)).map(t=>[dmy(t.date).replace(/&#39;/g,""),t.type==="in"?"Thu":t.type==="out"?"Chi":"Chuyển tiền",t.amt,t.type==="tr"?"":cat(t.cat).n,t.type==="tr"?"":cat(t.cat).g,wn(tw(t)),t.w2?wn(t.w2):"",t.note||"",t.tag||""]);
 const safe=v=>typeof v==="number"?v:(/^[=+\-@]/.test(v)?"'"+v:v);
 const csv=L=>"﻿"+[ROWH,...rowsOf(L)].map(r=>r.map(v=>{v=String(safe(v));return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")).join("\r\n");
-async function save(name,data){const type=name.endsWith(".csv")?"text/csv":"application/json",blob=new Blob([data],{type});
+async function save(name,data){const type=name.endsWith(".csv")?"text/csv":name.endsWith(".xlsx")?XT:"application/json",blob=data instanceof Blob?data:new Blob([data],{type});
   try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);flash("Đã tạo file "+name)}
 $("xCsv").onclick=()=>{const p=per(rk,ro);save("so-tai-chinh-"+p.a+"_"+p.b+".csv",csv(S.tx.filter(t=>t.date>=p.a&&t.date<=p.b)))};
 $("xAll").onclick=()=>save("so-tai-chinh-toan-bo-"+today()+".csv",csv(S.tx));
 $("xCopy").onclick=async()=>{const p=per(rk,ro),t=[ROWH,...rowsOf(S.tx.filter(x=>x.date>=p.a&&x.date<=p.b))].map(r=>r.map(v=>String(safe(v)).replace(/[\t\n]/g," ")).join("\t")).join("\n");
   try{await navigator.clipboard.writeText(t);flash("Đã sao chép. Mở Google Sheets và dán vào ô A1")}catch(e){flash("Không sao chép được trên thiết bị này")}};
+
+/* ---------- bảng dữ liệu dùng chung cho Excel và Google Sheets ---------- */
+const ymOf=s=>s.slice(0,7),ymLb=ym=>ym.slice(5)+"/"+ym.slice(0,4);
+function months(L){if(!L.length)return[];const ds2=L.map(t=>t.date).sort();let [y,m]=ds2[0].slice(0,7).split("-").map(Number);const e=ds2[ds2.length-1].slice(0,7),out=[];
+  for(let g=0;g<1200;g++){const k=y+"-"+pad(m);out.push(k);if(k>=e)break;m++;if(m>12){m=1;y++}}return out}
+function tables(L){L=L.filter(t=>t.date);const tx=[...L].sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0)),M=months(L),bal=balances();
+  const T=[{name:"Giao dịch",cols:[["Ngày","d",12],["Loại","s",12],["Số tiền","m",14],["Danh mục","s",22],["Nhóm","s",14],["Ví","s",16],["Ví nhận","s",16],["Ghi chú","s",34],["Nhãn","s",14]],
+    rows:tx.map(t=>[t.date,t.type==="in"?"Thu":t.type==="out"?"Chi":"Chuyển tiền",t.amt,t.type==="tr"?"":cat(t.cat).n,t.type==="tr"?"":cat(t.cat).g,wn(tw(t)),t.w2?wn(t.w2):"",t.note||"",t.tag||""])},
+   {name:"Theo tháng",cols:[["Tháng","s",10],["Thu nhập","m",15],["Chi tiêu","m",15],["Chênh lệch","m",15],["Ngân sách","m",15],["Số giao dịch","n",13]],
+    rows:M.map(ym=>{const s=sum(ym+"-01",ym+"-31"),b=budOf(ym);return[ymLb(ym),s.inc,s.out,s.inc-s.out,b||"",s.n]})},
+   {name:"Theo danh mục",cols:[["Tháng","s",10],["Danh mục","s",22],["Nhóm","s",14],["Số tiền chi","m",15]],
+    rows:M.flatMap(ym=>{const s=sum(ym+"-01",ym+"-31");return Object.entries(s.by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>[ymLb(ym),cat(c).n,cat(c).g,v])})},
+   {name:"Ví",cols:[["Ví","s",20],["Loại","s",14],["Số dư hiện tại","m",16]],rows:W().map(w=>[w.name,KIND[w.kind]||"",bal[w.id]||0])},
+   {name:"Công nợ",cols:[["Loại","s",11],["Tên","s",24],["Số tiền","m",14],["Đã trả hoặc thu","m",15],["Còn lại","m",14],["Ngày","d",12],["Hạn","d",12],["Lãi %/năm","n",10],["Ghi chú","s",30]],
+    rows:[...S.loans].sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(l=>{const k=LK[l.dir||"vay"]||LK.vay,p=paid(l);return[k[0],l.name||"",l.amt,p,Math.max(0,l.amt-p),l.date||"",l.due||"",l.rate||"",l.note||""]})}];
+  return T}
+
+/* ---------- ghi file .xlsx (không cần thư viện) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  for(const [name,txt] of files){const n=enc.encode(name),b=enc.encode(txt),c=crc32(b),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,c,true);h.setUint32(18,b.length,true);h.setUint32(22,b.length,true);h.setUint16(26,n.length,true);
+    parts.push(new Uint8Array(h.buffer),n,b);const e=new DataView(new ArrayBuffer(46));
+    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(12,dt,true);e.setUint16(14,dd,true);e.setUint32(16,c,true);e.setUint32(20,b.length,true);e.setUint32(24,b.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+    cd.push(new Uint8Array(e.buffer),n);off+=30+n.length+b.length}
+  const cs=cd.reduce((s,x)=>s+x.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(z.buffer)],{type:XT})}
+const XT="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const colL=i=>{let s="";i++;while(i){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=(i-1-r)/26}return s};
+const serial=s=>{const [y,m,d]=s.split("-").map(Number);return(Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5};
+function sheetXml(t){const n=t.cols.length,last=colL(n-1)+(t.rows.length+1);
+  const cell=(v,ty,r,c)=>{const ref=colL(c)+r;if(v===""||v==null)return"";
+    if(ty==="d"&&/^\d{4}-\d\d-\d\d$/.test(v))return`<c r="${ref}" s="1"><v>${serial(v)}</v></c>`;
+    if((ty==="m"||ty==="n")&&typeof v==="number")return`<c r="${ref}" s="${ty==="m"?2:0}"><v>${v}</v></c>`;
+    return`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+  const head=`<row r="1">${t.cols.map((c,i)=>`<c r="${colL(i)}1" t="inlineStr" s="3"><is><t>${xe(c[0])}</t></is></c>`).join("")}</row>`;
+  const body=t.rows.map((r,j)=>`<row r="${j+2}">${r.map((v,i)=>cell(v,t.cols[i][1],j+2,i)).join("")}</row>`).join("");
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${t.cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[2]}" customWidth="1"/>`).join("")}</cols><sheetData>${head}${body}</sheetData>${t.rows.length?`<autoFilter ref="A1:${last}"/>`:""}</worksheet>`}
+function xlsx(T){const W2=T.map((t,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(t)]),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zip([["[Content_Types].xml",X+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${T.map((t,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels",X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${T.map((t,i)=>`<sheet name="${xe(t.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets>${T.some(t=>t.rows.length)?`<definedNames>${T.map((t,i)=>t.rows.length?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(t.name)}'!$A$1:$${colL(t.cols.length-1)}$${t.rows.length+1}</definedName>`:"").join("")}</definedNames>`:""}</workbook>`],
+    ["xl/_rels/workbook.xml.rels",X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${T.map((t,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${T.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F4F1"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],...W2])}
+const scopeTx=all=>{if(all)return S.tx;const p=per(rk,ro);return S.tx.filter(t=>t.date>=p.a&&t.date<=p.b)};
+$("xXl").onclick=()=>{const p=per(rk,ro);save("so-tai-chinh-"+p.a+"_"+p.b+".xlsx",xlsx(tables(scopeTx(false))))};
+$("xXlAll").onclick=()=>save("so-tai-chinh-toan-bo-"+today()+".xlsx",xlsx(tables(S.tx)));
+
+/* ---------- gửi lên Google Sheets qua Apps Script của chính người dùng ---------- */
+const GS_CODE=`// Sổ tài chính: nhận dữ liệu từ app và ghi vào bảng tính này.
+// Mỗi lần gửi, các trang Giao dịch, Theo tháng, Theo danh mục, Ví, Công nợ được ghi lại toàn bộ.
+function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var fmt = { d: "dd/mm/yyyy", m: "#,##0", n: "0.##", s: "@" };
+  d.sheets.forEach(function (t) {
+    var sh = ss.getSheetByName(t.name) || ss.insertSheet(t.name);
+    sh.clear();
+    if (sh.getFilter()) sh.getFilter().remove();
+    var n = t.cols.length;
+    var rows = t.rows.map(function (r) {
+      return t.cols.map(function (c, i) {
+        var v = r[i];
+        if (v === null || v === undefined || v === "") return "";
+        if (c[1] === "d" && /^\\d{4}-\\d\\d-\\d\\d$/.test(v)) { var p = v.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+        if (typeof v === "string" && /^[=+\\-@]/.test(v)) return "'" + v;
+        return v;
+      });
+    });
+    sh.getRange(1, 1, 1, n).setValues([t.cols.map(function (c) { return c[0]; })]).setFontWeight("bold").setBackground("#e6f4f1");
+    t.cols.forEach(function (c, i) { if (rows.length && c[1] !== "s") sh.getRange(2, i + 1, rows.length, 1).setNumberFormat(fmt[c[1]]); });
+    if (rows.length) sh.getRange(2, 1, rows.length, n).setValues(rows);
+    sh.setFrozenRows(1);
+    if (rows.length) sh.getRange(1, 1, rows.length + 1, n).createFilter();
+  });
+  ["Sheet1", "Trang tính1"].forEach(function (x) { var s = ss.getSheetByName(x); if (s && ss.getSheets().length > 1 && s.getLastRow() === 0) ss.deleteSheet(s); });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, url: ss.getUrl() })).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, app: "so-tai-chinh" })).setMimeType(ContentService.MimeType.JSON);
+}
+`;
+const gsOk=u=>/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u);
+let gsBusy=false,gsT=0;
+function gsShow(){$("gsUrl").value=pref.gsUrl||"";$("gsAuto").checked=!!pref.gsAuto;$("gsOpen").hidden=!pref.gsSheet;
+  $("gsSt").textContent=!pref.gsUrl?"Chưa kết nối bảng tính.":pref.gsErr?"Lần gửi gần nhất bị lỗi: "+pref.gsErr:pref.gsAt?"Đã gửi lúc "+new Date(pref.gsAt).toLocaleString("vi-VN"):"Đã lưu đường link, chưa gửi lần nào."}
+async function gsSend(quiet){if(gsBusy||!pref.gsUrl)return;gsBusy=true;$("gsSend").disabled=true;$("xGs").disabled=true;if(!quiet)flash("Đang gửi lên Google Sheets…");
+  const body=JSON.stringify({app:"so-tai-chinh",at:new Date().toISOString(),sheets:tables(S.tx)});let ok=false,msg="";
+  try{const r=await fetch(pref.gsUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,redirect:"follow"});
+    const j=await r.json().catch(()=>null);if(j&&j.ok){ok=true;if(j.url)pref.gsSheet=j.url}else msg=r.ok?"Bảng tính trả về kết quả lạ. Kiểm tra lại mã Apps Script.":"Lỗi "+r.status+". Kiểm tra quyền truy cập là Bất kỳ ai."}
+  catch(e){/* trình duyệt chặn đọc phản hồi: gửi lại kiểu không đọc phản hồi, dữ liệu vẫn được ghi đè đúng */
+    try{await fetch(pref.gsUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body});ok=true}catch(e2){msg=navigator.onLine===false?"Máy đang không có mạng.":"Không kết nối được tới Google."}}
+  if(ok){pref.gsAt=Date.now();delete pref.gsErr}else pref.gsErr=msg;savePref();gsBusy=false;$("gsSend").disabled=false;$("xGs").disabled=false;gsShow();
+  if(!quiet||!ok)flash(ok?"Đã gửi "+S.tx.length+" giao dịch lên Google Sheets":"Chưa gửi được: "+msg)}
+gsAutoKick=()=>{if(!pref.gsAuto||!pref.gsUrl)return;clearTimeout(gsT);gsT=setTimeout(()=>gsSend(true),8000)};
+$("gsCode").onclick=async()=>{try{await navigator.clipboard.writeText(GS_CODE);flash("Đã sao chép mã. Dán vào Apps Script")}catch(e){$("gsTxt").hidden=false;$("gsTxt").value=GS_CODE;$("gsTxt").select();flash("Hãy chọn và sao chép đoạn mã bên dưới")}};
+$("gsSave").onclick=()=>{const u=$("gsUrl").value.trim();if(!u){delete pref.gsUrl;delete pref.gsSheet;delete pref.gsAt;delete pref.gsErr;savePref();gsShow();return flash("Đã ngắt kết nối Google Sheets")}
+  if(!gsOk(u))return flash("Đường link phải có dạng https://script.google.com/macros/s/…/exec");if(u!==pref.gsUrl){pref.gsUrl=u;delete pref.gsSheet;delete pref.gsAt;delete pref.gsErr}savePref();gsShow();gsSend(false)};
+$("gsAuto").onchange=e=>{pref.gsAuto=e.target.checked;savePref();if(pref.gsAuto)gsAutoKick()};
+$("gsSend").onclick=()=>pref.gsUrl?gsSend(false):flash("Hãy dán đường link Apps Script và bấm Lưu trước");
+$("xGs").onclick=()=>{if(pref.gsUrl)return gsSend(false);location.hash="cai-dat";setTimeout(()=>$("sGs").scrollIntoView({behavior:"smooth",block:"start"}),50);flash("Làm theo các bước để kết nối Google Sheets một lần")};
+$("gsOpen").onclick=()=>{if(pref.gsSheet)window.open(pref.gsSheet,"_blank","noopener")};
+gsShow();
 
 /* ---------- công nợ ---------- */
 R["cong-no"]=()=>{const d=debts(),act=S.loans.filter(l=>paid(l)<l.amt);const nx=act.filter(l=>l.due).sort((a,b)=>a.due.localeCompare(b.due))[0];
